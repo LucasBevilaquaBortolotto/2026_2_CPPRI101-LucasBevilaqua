@@ -1,9 +1,12 @@
 from decimal import Decimal
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
+from django.core.mail import send_mail
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect
+from django.template.loader import render_to_string
 from django.urls import reverse_lazy
 from django.utils import timezone
 from django.views import View
@@ -107,41 +110,90 @@ class TransacaoListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
     permission_required = 'caixa.view_transacao'
 
     def get_queryset(self):
-        return super().get_queryset().select_related('caixa')
+        qs = super().get_queryset().select_related('caixa')
+
+        # Tipo (Entrada / Saída)
+        tipo = self.request.GET.get('tipo')
+        if tipo:
+            qs = qs.filter(tipo=tipo)
+
+        # Data início
+        data_inicio = self.request.GET.get('data_inicio')
+        if data_inicio:
+            qs = qs.filter(data__gte=data_inicio)
+
+        # Data fim
+        data_fim = self.request.GET.get('data_fim')
+        if data_fim:
+            qs = qs.filter(data__lte=data_fim)
+
+        # Busca por descrição
+        buscar = self.request.GET.get('buscar')
+        if buscar:
+            qs = qs.filter(descricao__icontains=buscar)
+
+        return qs
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
 
-        # Só locações finalizadas que AINDA NÃO foram registradas no caixa
+        # Totais do resumo
         total_locacoes = Locacao.objects.filter(
-            status='F',
-            registrado_caixa=False
+            status='F', registrado_caixa=False
         ).aggregate(total=Sum('valor'))['total'] or Decimal('0.00')
 
-        # Só multas pendentes
         total_multas = Multa.objects.filter(
             status='P'
         ).aggregate(total=Sum('valor'))['total'] or Decimal('0.00')
 
-        total_geral = total_locacoes + total_multas
-
-        caixa_aberto = Caixa.objects.filter(data_fechar__isnull=True).first()
-
         context['total_locacoes'] = total_locacoes
         context['total_multas'] = total_multas
-        context['total_geral'] = total_geral
-        context['caixa_aberto'] = caixa_aberto
+        context['total_geral'] = total_locacoes + total_multas
+        context['caixa_aberto'] = Caixa.objects.filter(data_fechar__isnull=True).first()
+
+        # Valores dos filtros para manter preenchidos
+        context['tipo'] = self.request.GET.get('tipo', '')
+        context['data_inicio'] = self.request.GET.get('data_inicio', '')
+        context['data_fim'] = self.request.GET.get('data_fim', '')
+        context['buscar'] = self.request.GET.get('buscar', '')
 
         return context
 
 
 class TransacaoCreateView(LoginRequiredMixin, PermissionRequiredMixin, SuccessMessageMixin, CreateView):
-    permission_required = 'caixa.add_transacao'
     model = Transacao
     form_class = TransacaoModelForm
     template_name = 'transacao_form.html'
     success_url = reverse_lazy('transacoes')
-    success_message = 'Transação registrada com sucesso!'
+    success_message = 'Transação criada com sucesso!'
+    permission_required = 'caixa.add_transacao'
+
+    VALOR_ALTO = 500
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        if self.object.valor >= self.VALOR_ALTO:
+            self.enviar_email_alto_valor(self.object)
+        return response
+
+    def enviar_email_alto_valor(self, transacao):
+        assunto = f'Alerta: Transação de alto valor - R$ {transacao.valor}'
+        mensagem = render_to_string('emails/transacao_alto_valor.txt', {
+            'transacao': transacao
+        })
+        html = render_to_string('emails/transacao_alto_valor.html', {
+            'transacao': transacao
+        })
+
+
+        send_mail(
+            subject=assunto,
+            message=mensagem,
+            from_email=settings.DEFAULT_FROM_EMAIL,
+            recipient_list=[settings.DEFAULT_FROM_EMAIL],
+            html_message=html,
+            fail_silently=True
+        )
 
 
 class TransacaoUpdateView(LoginRequiredMixin, PermissionRequiredMixin, SuccessMessageMixin, UpdateView):

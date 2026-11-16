@@ -1,0 +1,10 @@
+Alerta de Transação de Alto Valor
+
+Foi registrada uma transação acima do limite:
+
+ID: {{ transacao.id }}
+Tipo: {{ transacao.get_tipo_display }}
+Valor: R$ {{ transacao.valor }}
+Data: {{ transacao.data }}
+Descrição: {{ transacao.descricao }}
+Caixa: #{{ transacao.caixa.id }}

@@ -18,18 +18,44 @@ from .forms import LocacaoModelForm, MultaModelForm, LocacaoFilmeFormSet
 # ==================== LOCAÇÕES ====================
 
 class LocacaoListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
-    permission_required = 'locacoes.view_locacao'
     model = Locacao
     template_name = 'locacoes.html'
     context_object_name = 'locacoes'
     paginate_by = 10
+    permission_required = 'locacoes.view_locacao'
 
     def get_queryset(self):
         qs = super().get_queryset().select_related('cliente', 'funcionario')
+
+        # Busca por nome do cliente
         buscar = self.request.GET.get('buscar')
         if buscar:
             qs = qs.filter(cliente__nome__icontains=buscar)
+
+        # Filtro por status
+        status = self.request.GET.get('status')
+        if status:
+            qs = qs.filter(status=status)
+
+        # Filtro por data inicial
+        data_inicio = self.request.GET.get('data_inicio')
+        if data_inicio:
+            qs = qs.filter(data_locacao__gte=data_inicio)
+
+        # Filtro por data final
+        data_fim = self.request.GET.get('data_fim')
+        if data_fim:
+            qs = qs.filter(data_locacao__lte=data_fim)
+
         return qs
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['buscar'] = self.request.GET.get('buscar', '')
+        context['status'] = self.request.GET.get('status', '')
+        context['data_inicio'] = self.request.GET.get('data_inicio', '')
+        context['data_fim'] = self.request.GET.get('data_fim', '')
+        return context
 
 
 class LocacaoCreateView(LoginRequiredMixin, PermissionRequiredMixin, SuccessMessageMixin, CreateView):

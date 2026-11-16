@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html>
+<body style="font-family: Arial, sans-serif;">
+    <h2>Lembrete de Devolução</h2>
+    <p>Olá <strong>{{ locacao.cliente.nome }}</strong>,</p>
+    <p>Sua locação <strong>#{{ locacao.id }}</strong> vence amanhã
+       (<strong>{{ locacao.data_devolucao }}</strong>).</p>
+    <p>Por favor, devolva os filmes na data combinada para evitar multas.</p>
+    <br>
+    <p>Atenciosamente,<br>Locadora de Filmes</p>
+</body>
+</html>

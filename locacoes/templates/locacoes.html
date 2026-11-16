@@ -17,18 +17,43 @@
         {% endif %}
     </div>
 
-    <div class="card mb-4">
-        <div class="card-body">
-            <form method="get" class="row g-2">
-                <div class="col-md-10">
-                    <input type="text" name="buscar" class="form-control" placeholder="Buscar por cliente..." value="{{ request.GET.buscar }}">
-                </div>
-                <div class="col-md-2">
-                    <button class="btn btn-primary w-100" type="submit"><i class="bi bi-search"></i> Buscar</button>
-                </div>
-            </form>
-        </div>
+    <!-- Filtros -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label">Buscar cliente</label>
+                <input type="text" name="buscar" class="form-control"
+                       placeholder="Nome do cliente..." value="{{ buscar }}">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Status</label>
+                <select name="status" class="form-select">
+                    <option value="">Todos</option>
+                    <option value="A" {% if status == "A" %}selected{% endif %}>Aberta</option>
+                    <option value="F" {% if status == "F" %}selected{% endif %}>Finalizada</option>
+                    <option value="C" {% if status == "C" %}selected{% endif %}>Cancelada</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Data início</label>
+                <input type="date" name="data_inicio" class="form-control" value="{{ data_inicio }}">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Data fim</label>
+                <input type="date" name="data_fim" class="form-control" value="{{ data_fim }}">
+            </div>
+            <div class="col-md-3 d-flex align-items-end gap-2">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-funnel"></i> Filtrar
+                </button>
+                <a href="{% url 'locacoes' %}" class="btn btn-outline-secondary">
+                    Limpar
+                </a>
+            </div>
+        </form>
     </div>
+</div>
 
     <div class="card">
         <div class="card-body p-0">

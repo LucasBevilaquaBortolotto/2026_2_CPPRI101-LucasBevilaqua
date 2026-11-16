@@ -1,3 +1,6 @@
+from django.conf import settings
+from django.core.mail import send_mail
+from django.template.loader import render_to_string
 from django.urls import reverse_lazy
 from django.views.generic import ListView, CreateView, UpdateView, DeleteView
 from django.contrib.messages.views import SuccessMessageMixin
@@ -24,12 +27,38 @@ class ClienteListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
 
 
 class ClienteCreateView(LoginRequiredMixin, PermissionRequiredMixin, SuccessMessageMixin, CreateView):
-    permission_required = 'pessoas.add_cliente'
     model = Cliente
     form_class = ClienteModelForm
     template_name = 'cliente_form.html'
     success_url = reverse_lazy('clientes')
     success_message = 'Cliente cadastrado com sucesso!'
+    permission_required = 'pessoas.add_cliente'
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        self.enviar_email_cadastro(self.object)
+        return response
+
+    def enviar_email_cadastro(self, cliente):
+        if not cliente.email:
+            return
+
+        assunto = 'Bem-vindo à Locadora de Filmes'
+        mensagem = render_to_string('emails/cliente_cadastro.txt', {
+            'cliente': cliente
+        })
+        html = render_to_string('emails/cliente_cadastro.html', {
+            'cliente': cliente
+        })
+
+        send_mail(
+            subject=assunto,
+            message=mensagem,
+            from_email=settings.DEFAULT_FROM_EMAIL,
+            recipient_list=[cliente.email],
+            html_message=html,
+            fail_silently=True
+        )
 
 
 class ClienteUpdateView(LoginRequiredMixin, PermissionRequiredMixin, SuccessMessageMixin, UpdateView):

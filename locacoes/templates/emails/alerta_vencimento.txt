@@ -1,0 +1,8 @@
+Olá {{ locacao.cliente.nome }},
+
+Sua locação #{{ locacao.id }} vence amanhã ({{ locacao.data_devolucao }}).
+
+Por favor, devolva os filmes na data combinada para evitar multas.
+
+Atenciosamente,
+Locadora de Filmes

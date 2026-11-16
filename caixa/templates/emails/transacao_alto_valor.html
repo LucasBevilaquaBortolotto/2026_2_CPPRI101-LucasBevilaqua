@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html>
+<body style="font-family: Arial, sans-serif;">
+    <h2 style="color: #dc3545;">Alerta: Transação de Alto Valor</h2>
+    <p>Foi registrada uma transação acima do limite configurado.</p>
+    <ul>
+        <li><strong>ID:</strong> {{ transacao.id }}</li>
+        <li><strong>Tipo:</strong> {{ transacao.get_tipo_display }}</li>
+        <li><strong>Valor:</strong> R$ {{ transacao.valor }}</li>
+        <li><strong>Data:</strong> {{ transacao.data }}</li>
+        <li><strong>Descrição:</strong> {{ transacao.descricao }}</li>
+        <li><strong>Caixa:</strong> #{{ transacao.caixa.id }}</li>
+    </ul>
+</body>
+</html>
