@@ -105,7 +105,7 @@ class LocacaoCreateView(LoginRequiredMixin, PermissionRequiredMixin, SuccessMess
                                        )
                         return self.form_invalid(form)
 
-        # ===== REGRA 5: Já validada no form, mas reforçamos =====
+        # ===== REGRA 5: CLiente com multa Pendente n pode Alugar, Já validada no form, reforçando =====
         if Multa.objects.filter(locacao__cliente=cliente, status='P').exists():
             form.add_error('cliente', 'Cliente possui multas pendentes.')
             return self.form_invalid(form)
