@@ -1,3 +1,6 @@
+Commit final
+
+<img width="438" height="81" alt="image" src="https://github.com/user-attachments/assets/35923c87-9b93-4b72-bdda-5b6ff00ca2ea" />
 
 
 
@@ -7,7 +10,7 @@
 
 
 
-
+---------------------------------------------------
 commit 4cfe31f Primeira parte Avaliação
 O Diagrama UML é o do DIA 24/09
  
@@ -36,7 +39,7 @@ Regras de Negócio
 
 24/09
 <img width="1177" height="848" alt="image" src="https://github.com/user-attachments/assets/c6241608-8d3d-4e38-b183-d6f9d5662f59" />
-
+-------------------------------------------------------
 02/09
 <img width="826" height="815" alt="image" src="https://github.com/user-attachments/assets/da8067ac-eeef-4bde-9506-2d4aac43f787" />
 
