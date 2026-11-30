@@ -1,6 +1,7 @@
 Commit TERCEIRA PARTE
 
-<img width="438" height="81" alt="image" src="https://github.com/user-attachments/assets/35923c87-9b93-4b72-bdda-5b6ff00ca2ea" />
+<img width="394" height="75" alt="image" src="https://github.com/user-attachments/assets/2ac80af6-46c5-4262-9352-1d9db84d8ff4" />
+
 
 
 
