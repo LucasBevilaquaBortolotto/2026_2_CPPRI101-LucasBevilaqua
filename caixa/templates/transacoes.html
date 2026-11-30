@@ -54,9 +54,7 @@
                         {% if caixa_aberto and total_geral > 0 %}
                         <form method="post" action="{% url 'gerar_transacao_locacoes_multas' %}">
                             {% csrf_token %}
-                            <button type="submit" class="btn btn-success btn-lg w-100"
-                                    onclick="return confirm('Criar transação de entrada com R$ {{ total_geral }}?')">
-                                <i class="bi bi-cash-coin"></i><br>
+                            <button type="submit" class="btn btn-success">
                                 Registrar no Caixa
                             </button>
                         </form>

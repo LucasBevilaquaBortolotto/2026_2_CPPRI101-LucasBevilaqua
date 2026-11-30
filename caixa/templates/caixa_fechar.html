@@ -1,0 +1,12 @@
+{% extends 'principal.html' %}
+{% block content %}
+<div class="container mt-4">
+    <h3>Fechar Caixa #{{ object.id }}</h3>
+    <p>Saldo Inicial: R$ {{ object.saldo_inicial }}</p>
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Confirmar Fechamento</button>
+        <a href="{% url 'caixa_detalhe' object.pk %}" class="btn btn-secondary">Cancelar</a>
+    </form>
+</div>
+{% endblock %}

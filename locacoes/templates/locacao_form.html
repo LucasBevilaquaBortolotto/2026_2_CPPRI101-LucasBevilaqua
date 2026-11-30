@@ -29,26 +29,6 @@
             </div>
         </div>
 
-        <!-- Filmes -->
-        <div class="card mb-4">
-            <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
-                <span><i class="bi bi-film"></i> Filmes da Locação (máx. 3)</span>
-            </div>
-            <div class="card-body">
-                {{ formset.management_form }}
-                {% for f in formset %}
-                <div class="row g-3 mb-3 pb-3 border-bottom">
-                    <div class="col-md-6">
-                        {% bootstrap_field f.filme %}
-                    </div>
-                    <div class="col-md-3">
-                        {% bootstrap_field f.quantidade %}
-                    </div>
-                </div>
-                {% endfor %}
-            </div>
-        </div>
-
         <div class="d-flex gap-2">
             <button type="submit" class="btn btn-accent btn-lg">
                 <i class="bi bi-check-lg"></i> Salvar Locação

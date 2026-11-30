@@ -89,21 +89,29 @@
         <!-- Filmes e Multas -->
         <div class="col-lg-6">
             <div class="card mb-4">
-                <div class="card-header bg-dark text-white">
-                    <i class="bi bi-film"></i> Filmes Locados
-                </div>
-                <div class="card-body p-0">
-                    <ul class="list-group list-group-flush">
-                        {% for item in locacao.locacaofilme_set.all %}
-                        <li class="list-group-item d-flex justify-content-between align-items-center">
-                            <span>{{ item.filme.titulo }}</span>
-                            <span class="badge bg-secondary">x{{ item.quantidade }}</span>
-                        </li>
-                        {% empty %}
-                        <li class="list-group-item text-muted">Nenhum filme associado.</li>
-                        {% endfor %}
-                    </ul>
-                </div>
+    <div class="card-header bg-dark text-white">
+        <i class="bi bi-film"></i> Filmes Locados
+    </div>
+    <div class="card-body">
+        {% if locacao.itens.all %}
+            <ul class="list-group list-group-flush">
+                {% for item in locacao.itens.all %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong>{{ item.filme.titulo }}</strong>
+                            <br>
+                            <small class="text-muted">Qtd: {{ item.quantidade }}</small>
+                        </div>
+                        <span class="badge bg-primary rounded-pill">
+                            R$ {{ item.filme.valor }}
+                        </span>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="text-muted mb-0">Nenhum filme associado.</p>
+        {% endif %}
+    </div>
             </div>
 
             {% if locacao.multas.exists %}

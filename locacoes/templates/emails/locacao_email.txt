@@ -1,15 +1,13 @@
-Olá {{ cliente.nome }},
+Olá {{ locacao.cliente.nome }},
 
-Sua locação #{{ locacao.id }} foi registrada com sucesso!
+Sua locação foi registrada com sucesso!
 
-Data da Locação: {{ locacao.data_locacao|date:"d/m/Y" }}
-Data Prevista de Devolução: {{ locacao.data_devolucao|date:"d/m/Y" }}
-Valor Total: R$ {{ locacao.valor }}
+Detalhes:
+- Filme: {{ locacao.filme.titulo }}
+- Quantidade: {{ locacao.quantidade }}
+- Data da locação: {{ locacao.data_locacao }}
+- Data prevista de devolução: {{ locacao.data_devolucao }}
+- Valor: R$ {{ locacao.valor }}
 
-Filmes:
-{% for item in locacao.locacaofilme_set.all %}
-- {{ item.filme.titulo }} (x{{ item.quantidade }})
-{% endfor %}
-
-Agradecemos a preferência!
+Atenciosamente,
 Locadora de Filmes

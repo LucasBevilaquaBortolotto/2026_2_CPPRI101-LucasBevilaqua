@@ -58,6 +58,15 @@
                                 {% if perms.locacoes.delete_multa %}
                                 <a href="{% url 'multa_excluir' multa.pk %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></a>
                                 {% endif %}
+                                {% if multa.status == 'P' and perms.locacoes.change_multa %}
+                                <form method="post" action="{% url 'multa_pagar' multa.pk %}" class="d-inline">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-sm btn-success"
+                                                onclick="return confirm('Confirmar pagamento da multa de R$ {{ multa.valor }}?')">
+                                                Pagar
+                                        </button>
+                                    </form>
+                                {% endif %}
                             </td>
                         </tr>
                         {% empty %}

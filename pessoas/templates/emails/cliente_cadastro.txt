@@ -2,7 +2,5 @@ Olá {{ cliente.nome }},
 
 Seu cadastro na Locadora de Filmes foi realizado com sucesso!
 
-Agora você pode realizar locações de filmes conosco.
-
 Atenciosamente,
 Equipe Locadora de Filmes
