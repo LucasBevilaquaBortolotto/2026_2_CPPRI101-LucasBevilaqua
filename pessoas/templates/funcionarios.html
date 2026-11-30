@@ -27,7 +27,7 @@
                             <th>E-mail</th>
                             <th>Cargo</th>
                             <th>Admissão</th>
-                            <th>Status</th>
+
                             <th class="text-end">Ações</th>
                         </tr>
                     </thead>
@@ -38,13 +38,7 @@
                             <td>{{ f.email }}</td>
                             <td>{{ f.cargo }}</td>
                             <td>{{ f.data_admissao|date:"d/m/Y" }}</td>
-                            <td>
-                                {% if f.ativo %}
-                                    <span class="badge bg-success">Ativo</span>
-                                {% else %}
-                                    <span class="badge bg-secondary">Inativo</span>
-                                {% endif %}
-                            </td>
+
                             <td class="text-end">
                                 {% if perms.pessoas.change_funcionario %}
                                 <a href="{% url 'funcionario_editar' f.pk %}" class="btn btn-sm btn-outline-warning"><i class="bi bi-pencil"></i></a>

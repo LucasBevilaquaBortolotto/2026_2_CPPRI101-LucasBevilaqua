@@ -37,7 +37,7 @@ class Command(BaseCommand):
                 from_email=settings.DEFAULT_FROM_EMAIL,
                 recipient_list=[locacao.cliente.email],
                 html_message=html,
-                fail_silently=True
+                fail_silently=False
             )
             total += 1
             self.stdout.write(f'Alerta enviado para {locacao.cliente.email}')

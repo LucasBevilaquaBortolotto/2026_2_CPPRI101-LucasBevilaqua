@@ -36,7 +36,6 @@
             </div>
             <div class="card-body">
                 {{ formset.management_form }}
-
                 {% for f in formset %}
                 <div class="row g-3 mb-3 pb-3 border-bottom">
                     <div class="col-md-6">
@@ -44,17 +43,6 @@
                     </div>
                     <div class="col-md-3">
                         {% bootstrap_field f.quantidade %}
-                    </div>
-                    <div class="col-md-3 d-flex align-items-end">
-                        {% if f.DELETE %}
-                        <div class="form-check">
-                            {{ f.DELETE }}
-                            <label class="form-check-label text-danger">Remover</label>
-                        </div>
-                        {% endif %}
-                        {% for hidden in f.hidden_fields %}
-                            {{ hidden }}
-                        {% endfor %}
                     </div>
                 </div>
                 {% endfor %}

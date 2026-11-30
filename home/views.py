@@ -1,7 +1,7 @@
 from django.views.generic import TemplateView
 from django.db.models import Sum, Count, Q
 from decimal import Decimal
-
+from django.utils import timezone
 from pessoas.models import Cliente, Funcionario
 from filmes.models import Filme
 from locacoes.models import Locacao, Multa
@@ -31,8 +31,7 @@ class HomeView(TemplateView):
         context['locacoes_finalizadas'] = Locacao.objects.filter(status='F').count()
         context['locacoes_atrasadas'] = Locacao.objects.filter(status='A').count()  # vamos filtrar melhor abaixo
 
-        # Locações atrasadas de verdade
-        from django.utils import timezone
+        # Locações atrasadas
         hoje = timezone.now().date()
         context['locacoes_atrasadas'] = Locacao.objects.filter(
             status='A',

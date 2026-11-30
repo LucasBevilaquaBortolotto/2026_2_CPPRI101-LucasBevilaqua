@@ -57,7 +57,7 @@ class ClienteCreateView(LoginRequiredMixin, PermissionRequiredMixin, SuccessMess
             from_email=settings.DEFAULT_FROM_EMAIL,
             recipient_list=[cliente.email],
             html_message=html,
-            fail_silently=True
+            fail_silently=False
         )
 
 
