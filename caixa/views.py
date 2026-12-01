@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.contrib import messages
 from django.core.mail import send_mail
+from django.db.models import ProtectedError
 from django.shortcuts import redirect
 from django.template.loader import render_to_string
 from django.urls import reverse_lazy
@@ -42,10 +43,17 @@ class CaixaUpdateView(LoginRequiredMixin, PermissionRequiredMixin, SuccessMessag
 
 class CaixaDeleteView(LoginRequiredMixin, PermissionRequiredMixin, SuccessMessageMixin, DeleteView):
     model = Caixa
-    template_name = 'confirm_delete.html'
+    template_name = 'caixa_delete.html'
     success_url = reverse_lazy('caixas')
     success_message = 'Caixa excluído com sucesso!'
     permission_required = 'caixa.delete_caixa'
+
+    def post(self, request, *args, **kwargs):
+        try:
+            return super().post(request, *args, **kwargs)
+        except ProtectedError:
+            messages.error(request, 'Não é possível excluir este caixa porque ele possui compras/vendas ou transações vinculadas.')
+            return redirect('caixas')
 
 
 class CaixaDetailView(LoginRequiredMixin, PermissionRequiredMixin, DetailView):
@@ -131,12 +139,12 @@ class TransacaoListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
         context['data_fim'] = self.request.GET.get('data_fim', '')
         context['buscar'] = self.request.GET.get('buscar', '')
 
-        # Total de locações finalizadas e ainda não registradas no caixa
+        # Total de locações
         total_locacoes = 0
         for loc in Locacao.objects.filter(registrado_caixa=False):
             total_locacoes = total_locacoes + loc.valor
 
-        # Total de multas pendentes
+        # Total de multas
         total_multas = 0
         for multa in Multa.objects.filter(status='Q', registrado_caixa=False):
             total_multas = total_multas + multa.valor
@@ -159,7 +167,7 @@ class TransacaoCreateView(LoginRequiredMixin, PermissionRequiredMixin, SuccessMe
     success_message = 'Transação criada com sucesso!'
     permission_required = 'caixa.add_transacao'
 
-    VALOR_ALTO = 500  # R$ 500,00
+    VALOR_ALTO = 500
 
     def form_valid(self, form):
         response = super().form_valid(form)
@@ -192,7 +200,7 @@ class TransacaoUpdateView(LoginRequiredMixin, PermissionRequiredMixin, SuccessMe
 
 class TransacaoDeleteView(LoginRequiredMixin, PermissionRequiredMixin, SuccessMessageMixin, DeleteView):
     model = Transacao
-    template_name = 'confirm_delete.html'
+    template_name = 'transacao_delete.html'
     success_url = reverse_lazy('transacoes')
     success_message = 'Transação excluída com sucesso!'
     permission_required = 'caixa.delete_transacao'
@@ -218,11 +226,11 @@ class CompraVendaCreateView(LoginRequiredMixin, PermissionRequiredMixin, Success
     def form_valid(self, form):
         obj = form.save(commit=False)
 
-        # Define o tipo da transação (Compra = Saída, Venda = Entrada)
+        # tipo da transação (Compra = Saída, Venda = Entrada)
         tipo_transacao = 'S' if obj.tipo == 'C' else 'E'
         valor_total = obj.valor * obj.quantidade
 
-        # Cria a transação vinculada ao caixa
+        # transação vinculada ao caixa
         transacao = Transacao.objects.create(
             caixa=obj.caixa,
             valor=valor_total,
@@ -260,7 +268,7 @@ class CompraVendaUpdateView(LoginRequiredMixin, PermissionRequiredMixin, Success
 
 class CompraVendaDeleteView(LoginRequiredMixin, PermissionRequiredMixin, SuccessMessageMixin, DeleteView):
     model = CompraVendaFilme
-    template_name = 'confirm_delete.html'
+    template_name = 'compra_venda_delete.html'
     success_url = reverse_lazy('compras_vendas')
     success_message = 'Registro excluído com sucesso!'
     permission_required = 'caixa.delete_compravendafilme'

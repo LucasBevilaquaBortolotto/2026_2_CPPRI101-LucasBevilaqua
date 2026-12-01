@@ -6,6 +6,15 @@ from filmes.models import Filme
 
 
 class LocacaoModelForm(forms.ModelForm):
+    data_locacao = forms.DateField(
+        widget=forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),
+        input_formats=['%Y-%m-%d']
+    )
+    data_devolucao = forms.DateField(
+        widget=forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),
+        input_formats=['%Y-%m-%d']
+    )
+
     filme1 = forms.ModelChoiceField(queryset=Filme.objects.filter(disponivel=True), required=False, label='Filme 1')
     qtd1 = forms.IntegerField(min_value=1, required=False, initial=1, label='Quantidade 1')
 
@@ -18,10 +27,6 @@ class LocacaoModelForm(forms.ModelForm):
     class Meta:
         model = Locacao
         fields = ['cliente', 'funcionario', 'data_locacao', 'data_devolucao', 'status']
-        widgets = {
-            'data_locacao': forms.DateInput(attrs={'type': 'date'}),
-            'data_devolucao': forms.DateInput(attrs={'type': 'date'}),
-        }
 
     def clean_cliente(self):
         cliente = self.cleaned_data.get('cliente')
@@ -47,7 +52,7 @@ class LocacaoModelForm(forms.ModelForm):
                 total_filmes += qtd
 
                 # Regra: classificação etária > 16 exige documento
-                if filme.class_etaria and filme.class_etaria > 16:
+                if filme.class_etaria and filme.class_etaria >= 16:
                     if cliente and not cliente.documento:
                         raise forms.ValidationError(
                             f'O filme "{filme.titulo}" tem classificação {filme.class_etaria} anos. '
@@ -74,7 +79,7 @@ class LocacaoFilmeForm(forms.ModelForm):
     def clean_filme(self):
         filme = self.cleaned_data.get('filme')
         if filme:
-            # Regra 4: Filme precisa estar disponível
+            # Regra : Filme precisa estar disponível
             if not filme.disponivel or filme.estoque <= 0:
                 raise ValidationError(f'O filme "{filme.titulo}" não está disponível para locação.')
         return filme
@@ -97,7 +102,7 @@ LocacaoFilmeFormSet = inlineformset_factory(
     can_delete=True,
     min_num=1,
     validate_min=True,
-    max_num=3,          # Regra 1: Máximo 3 filmes
+    max_num=3,          # Regra : Máximo 3 filmes
 )
 
 class LocacaoFilmeModelForm(forms.ModelForm):

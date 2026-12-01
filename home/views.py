@@ -1,6 +1,4 @@
 from django.views.generic import TemplateView
-from django.db.models import Sum, Count, Q
-from decimal import Decimal
 from django.utils import timezone
 from pessoas.models import Cliente, Funcionario
 from filmes.models import Filme
