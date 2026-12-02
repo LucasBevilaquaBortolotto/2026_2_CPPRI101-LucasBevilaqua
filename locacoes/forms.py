@@ -28,6 +28,7 @@ class LocacaoModelForm(forms.ModelForm):
 
     def clean_cliente(self):
         cliente = self.cleaned_data.get('cliente')
+        # Regra: cliente n alugo com multa pendente
         if cliente:
             tem_pendencia = Multa.objects.filter(locacao__cliente=cliente, status='P').exists()
             if tem_pendencia:
@@ -56,7 +57,7 @@ class LocacaoModelForm(forms.ModelForm):
                             f'O filme "{filme.titulo}" tem classificação {filme.class_etaria} anos. '
                             'O cliente precisa ter documento cadastrado.'
                         )
-
+                #Regra: maximo 3 filmes por cliente
         if total_filmes > 3:
             raise forms.ValidationError(f'Máximo de 3 filmes por locação. Você selecionou {total_filmes}.')
         if total_filmes == 0:

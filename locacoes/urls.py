@@ -1,7 +1,7 @@
 from django.urls import path
 from .views import (
     LocacaoListView, LocacaoCreateView, LocacaoUpdateView, LocacaoDeleteView, LocacaoDetailView, LocacaoDevolverView,
-    MultaListView, MultaCreateView, MultaUpdateView, MultaDeleteView, PagarMultaView, AdicionarFilmeLocacaoView
+    MultaListView, MultaCreateView, MultaUpdateView, MultaDeleteView, PagarMultaView,
 )
 
 urlpatterns = [
@@ -11,7 +11,7 @@ urlpatterns = [
     path('locacoes/<int:pk>/editar/', LocacaoUpdateView.as_view(), name='locacao_editar'),
     path('locacoes/<int:pk>/excluir/', LocacaoDeleteView.as_view(), name='locacao_excluir'),
     path('locacoes/<int:pk>/devolver/', LocacaoDevolverView.as_view(), name='locacao_devolver'),
-    path('locacoes/<int:pk>/adicionar-filme/', AdicionarFilmeLocacaoView.as_view(), name='locacao_adicionar_filme'),
+
 
     path('multas/', MultaListView.as_view(), name='multas'),
     path('multas/nova/', MultaCreateView.as_view(), name='multa_nova'),

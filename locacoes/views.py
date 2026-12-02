@@ -212,36 +212,3 @@ class PagarMultaView(LoginRequiredMixin, PermissionRequiredMixin, View):
         messages.success(request, f'Multa #{multa.id} paga com sucesso! Valor R$ {multa.valor}')
         return redirect('multas')
 
-class AdicionarFilmeLocacaoView(LoginRequiredMixin, PermissionRequiredMixin, SuccessMessageMixin, CreateView):
-    model = LocacaoFilme
-    form_class = LocacaoFilmeModelForm
-    template_name = 'locacao_adicionar_filme.html'
-    permission_required = 'locacoes.change_locacao'
-
-    def form_valid(self, form):
-        locacao = Locacao.objects.get(pk=self.kwargs['pk'])
-
-        # Regra: máximo 3 filmes por locação
-        if locacao.itens.count() >= 3:
-            form.add_error(None, 'Não é permitido alugar mais de 3 filmes por locação.')
-            return self.form_invalid(form)
-
-        form.instance.locacao = locacao
-
-        filme = form.instance.filme
-        qtd = form.instance.quantidade
-
-        # Atualiza estoque
-        filme.estoque = filme.estoque - qtd
-        if filme.estoque <= 0:
-            filme.disponivel = False
-        filme.save()
-
-        # Atualiza valor total
-        locacao.valor = locacao.valor + (filme.valor * qtd)
-        locacao.save()
-
-        return super().form_valid(form)
-
-    def get_success_url(self):
-        return reverse_lazy('locacao_detail', kwargs={'pk': self.kwargs['pk']})
